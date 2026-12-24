@@ -5,11 +5,36 @@ project(ImageProcessor LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(image_processor
+set(IMAGE_PROCESSOR_SOURCES
     src/main.cpp
 )
 
+add_executable(image_processor ${IMAGE_PROCESSOR_SOURCES})
+
 target_include_directories(image_processor PRIVATE
     include
+)
+
+file(GLOB_RECURSE FORMAT_FILES CONFIGURE_DEPENDS
+    src/*.cpp src/*.h src/*.hpp
+    include/*.h include/*.hpp
+    tests/*.cpp tests/*.h tests/*.hpp
+)
+
+add_custom_target(format
+    COMMAND clang-format -i ${FORMAT_FILES}
+    VERBATIM
+)
+
+add_custom_target(format-check
+    COMMAND clang-format --dry-run --Werror ${FORMAT_FILES}
+    VERBATIM
+)
+
+add_custom_target(tidy
+    COMMAND clang-tidy -p "${CMAKE_CURRENT_BINARY_DIR}" ${IMAGE_PROCESSOR_SOURCES}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    VERBATIM
 )
