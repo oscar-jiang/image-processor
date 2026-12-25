@@ -10,12 +10,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(IMAGE_PROCESSOR_SOURCES
     src/main.cpp
     src/Image.cpp
+    src/ImageIO.cpp
+    src/grayscale.cpp
+    src/adjustments.cpp
+    src/filters.cpp
 )
 
 add_executable(image_processor ${IMAGE_PROCESSOR_SOURCES})
 
 target_include_directories(image_processor PRIVATE
     include
+    third_party
 )
 
 file(GLOB_RECURSE FORMAT_FILES CONFIGURE_DEPENDS
