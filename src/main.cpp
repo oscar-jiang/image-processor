@@ -1,16 +1,19 @@
 #include "Image.hpp"
-#include <iostream>
+#include <cassert>
 
 int main()
 {
-    img::Image image(2, 2, 3);
+    img::Image image(1920, 1080, 3);
 
-    // Set first pixel to red
+    assert(image.getWidth() == 1920);
+    assert(image.getHeight() == 1080);
+    assert(image.getChannels() == 3);
+
+    assert(image.at(0, 0, 0) == 0);
+
     image.at(0, 0, 0) = 255;
-    image.at(0, 0, 1) = 0;
-    image.at(0, 0, 2) = 0;
 
-    std::cout << static_cast<int>(image.at(0, 0, 0)) << std::endl;
+    assert(image.at(0, 0, 0) == 255);
 
     return 0;
 }

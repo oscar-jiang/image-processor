@@ -9,6 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(IMAGE_PROCESSOR_SOURCES
     src/main.cpp
+    src/Image.cpp
 )
 
 add_executable(image_processor ${IMAGE_PROCESSOR_SOURCES})
