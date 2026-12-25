@@ -44,16 +44,23 @@ namespace img
             {
                 for (int channel = 0; channel < colour_channels; channel++)
                 {
-                    double sum = 0.0;
-                    for (const auto& [dx, dy, weight] : kernel)
-                    {
-                        sum += input.at(x + dx, y + dy, channel) * weight;
-                    }
+                    double sum = apply_kernel_at(input, x, y, channel, kernel);
                     output.at(x, y, channel) = static_cast<std::uint8_t>(
                         std::clamp(std::round(sum / divisor), 0.0, 255.0));
                 }
             }
         }
         return output;
+    }
+
+    double apply_kernel_at(const Image& input, int x, int y, int channel,
+                           const std::vector<kernel_position>& kernel)
+    {
+        double sum = 0.0;
+        for (const auto& [dx, dy, weight] : kernel)
+        {
+            sum += input.at(x + dx, y + dy, channel) * weight;
+        }
+        return sum;
     }
 } // namespace img

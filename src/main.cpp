@@ -1,26 +1,31 @@
 #include "Image.hpp"
 #include "ImageIO.hpp"
 #include "adjustments.hpp"
+#include "edge_detection.hpp"
 #include "filters.hpp"
 #include "grayscale.hpp"
 #include <iostream>
 
 int main()
 {
+    img::Image image = img::io::load("images/input/solidYellowCurve.jpg");
+
+    img::Image sobel = img::sobel(image);
+
+    img::io::save(sobel, "images/output/solidYellowCurve_sobel.png");
+
+    return 0;
+}
+
+/*
     img::Image image = img::io::load("images/input/barn.png");
 
     std::cout << "Width: " << image.getWidth() << '\n';
     std::cout << "Height: " << image.getHeight() << '\n';
     std::cout << "Channels: " << image.getChannels() << '\n';
 
-    img::Image box = image;
-    img::Image gaussian = image;
+    img::Image sobel = img::sobel(image);
 
-    box = img::box_blur(box);
-    gaussian = img::gaussian_blur(gaussian);
+    img::io::save(sobel, "images/output/barn_sobel.png");
 
-    img::io::save(box, "images/output/barn_box_blur_10.png");
-    img::io::save(gaussian, "images/output/barn_gaussian_blur_10.png");
-
-    return 0;
-}
+*/
