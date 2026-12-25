@@ -10,9 +10,9 @@ int main()
 {
     img::Image image = img::io::load("images/input/solidYellowCurve.jpg");
 
-    img::Image sobel = img::sobel(image);
+    img::Image canny = img::canny(image, 75.0, 150.0);
 
-    img::io::save(sobel, "images/output/solidYellowCurve_sobel.png");
+    img::io::save(canny, "images/output/solidYellowCurve_canny.png");
 
     return 0;
 }
