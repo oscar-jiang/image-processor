@@ -7,6 +7,7 @@
 #include <cuda_runtime.h>
 #include <stdexcept>
 
+// watch this video https://www.youtube.com/watch?v=8sDg-lD1fZQ
 namespace img::cuda
 {
     __global__ void grayscale_kernel(const std::uint8_t* d_input, std::uint8_t* d_output, int width,
