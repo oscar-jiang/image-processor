@@ -1,9 +1,10 @@
 #pragma once
 
+#include "cuda/cuda_utils.cuh"
+#include "limits"
 #include <cstddef>
 #include <cuda_runtime.h>
 #include <stdexcept>
-#include "limits"
 
 namespace img::cuda
 {
@@ -33,12 +34,7 @@ namespace img::cuda
                 throw std::runtime_error("Allocation size overflow");
             }
 
-            cudaError_t malloc_err = cudaMalloc(&this->ptr_, this->count_ * sizeof(T));
-
-            if (malloc_err != cudaSuccess)
-            {
-                throw std::runtime_error(cudaGetErrorString(malloc_err));
-            }
+            img::cuda::check_cuda(cudaMalloc(&this->ptr_, this->count_ * sizeof(T)), "cudaMalloc");
         }
 
         ~DeviceBuffer()
@@ -106,12 +102,9 @@ namespace img::cuda
                 throw std::invalid_argument("src is null");
             }
             std::size_t num_bytes_to_copy = count * sizeof(T);
-            cudaError_t memcpy_err =
-                cudaMemcpy(this->ptr_, src, num_bytes_to_copy, cudaMemcpyHostToDevice);
-            if (memcpy_err != cudaSuccess)
-            {
-                throw std::runtime_error(cudaGetErrorString(memcpy_err));
-            }
+            img::cuda::check_cuda(
+                cudaMemcpy(this->ptr_, src, num_bytes_to_copy, cudaMemcpyHostToDevice),
+                "cudaMemcpy");
         }
 
         void copy_to_host(T* dst, std::size_t count) const
@@ -129,12 +122,9 @@ namespace img::cuda
                 throw std::invalid_argument("dst is null");
             }
             std::size_t num_bytes_to_copy = count * sizeof(T);
-            cudaError_t memcopy_err =
-                cudaMemcpy(dst, this->ptr_, num_bytes_to_copy, cudaMemcpyDeviceToHost);
-            if (memcopy_err != cudaSuccess)
-            {
-                throw std::runtime_error(cudaGetErrorString(memcopy_err));
-            }
+            img::cuda::check_cuda(
+                cudaMemcpy(dst, this->ptr_, num_bytes_to_copy, cudaMemcpyDeviceToHost),
+                "cudaMemcpy");
         }
 
       private:
