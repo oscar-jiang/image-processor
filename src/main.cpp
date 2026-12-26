@@ -1,6 +1,7 @@
 #include "Image.hpp"
 #include "ImageIO.hpp"
 #include "adjustments.hpp"
+#include "cuda/grayscale.hpp"
 #include "edge_detection.hpp"
 #include "filters.hpp"
 #include "grayscale.hpp"
@@ -8,6 +9,15 @@
 
 int main()
 {
+    img::Image input = img::io::load("images/input/solidYellowCurve.jpg");
+    img::Image cpu = img::grayscale(input);
+    img::Image gpu = img::cuda::grayscale(input);
+    img::io::save(cpu, "images/output/solidYellowCurve_cpu.png");
+    img::io::save(gpu, "images/output/solidYellowCurve_gpu.png");
+    return 0;
+}
+
+/*
     img::Image yellow = img::io::load("images/input/solidYellowCurve.jpg");
     img::Image white = img::io::load("images/input/solidWhiteRight.jpg");
     img::Image white_canny = img::canny(white, 75.0, 150.0);
@@ -15,17 +25,4 @@ int main()
     img::io::save(yellow_canny, "images/output/solidYellowCurve_canny.png");
     img::io::save(white_canny, "images/output/solidWhiteRight_canny.png");
     return 0;
-}
-
-/*
-    img::Image image = img::io::load("images/input/barn.png");
-
-    std::cout << "Width: " << image.getWidth() << '\n';
-    std::cout << "Height: " << image.getHeight() << '\n';
-    std::cout << "Channels: " << image.getChannels() << '\n';
-
-    img::Image sobel = img::sobel(image);
-
-    img::io::save(sobel, "images/output/barn_sobel.png");
-
 */

@@ -1,11 +1,15 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 
-project(ImageProcessor LANGUAGES CXX)
+project(ImageProcessor LANGUAGES CXX CUDA)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CUDA_STANDARD 20)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+
+set(CMAKE_CUDA_ARCHITECTURES 86)
 
 set(IMAGE_PROCESSOR_SOURCES
     src/main.cpp
@@ -17,7 +21,14 @@ set(IMAGE_PROCESSOR_SOURCES
     src/edge_detection.cpp
 )
 
-add_executable(image_processor ${IMAGE_PROCESSOR_SOURCES})
+set(IMAGE_PROCESSOR_CUDA_SOURCES
+    src/cuda/grayscale.cu
+)
+
+add_executable(image_processor
+    ${IMAGE_PROCESSOR_SOURCES}
+    ${IMAGE_PROCESSOR_CUDA_SOURCES}
+)
 
 target_include_directories(image_processor PRIVATE
     include
@@ -25,8 +36,8 @@ target_include_directories(image_processor PRIVATE
 )
 
 file(GLOB_RECURSE FORMAT_FILES CONFIGURE_DEPENDS
-    src/*.cpp src/*.h src/*.hpp
-    include/*.h include/*.hpp
+    src/*.cpp src/*.h src/*.hpp src/*.cu src/*.cuh
+    include/*.h include/*.hpp include/*.cuh
     tests/*.cpp tests/*.h tests/*.hpp
 )
 
