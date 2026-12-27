@@ -1,4 +1,12 @@
+#pragma once
+
 #include "Image.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <numeric>
+#include <stdexcept>
+#include <vector>
 
 namespace img
 {
@@ -8,6 +16,15 @@ namespace img
         std::size_t mismatched_elements;
         int max_difference;
         double mean_absolute_error;
+    };
+
+    struct BenchmarkResult
+    {
+        double mean_ms;
+        double median_ms;
+        double min_ms;
+        double max_ms;
+        double standard_deviation_ms;
     };
 
     /**
@@ -40,4 +57,20 @@ namespace img
      * @brief verifies the convolution implementations from GPU and CPU
      */
     void verify_convolution();
+
+    /**
+     * @brief benchmarks a given operation and measures the time taken to execute it
+     *
+     * motivation: to measure the performance of different implementations of the same algorithm
+     * like CPU vs GPU
+     *
+     * @param operation The operation to benchmark
+     * @param warmup_iterations The number of warm-up iterations to perform before measuring
+     * (default: 5)
+     * @param iterations The number of iterations to perform for benchmarking (default: 30)
+     * @return BenchmarkResult containing the mean, median, min, max, and standard deviation of the
+     * execution times in milliseconds
+     */
+    template <typename Function>
+    BenchmarkResult benchmark(Function operation, int warmup_iterations = 5, int iterations = 30);
 } // namespace img
