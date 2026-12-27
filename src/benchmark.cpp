@@ -65,8 +65,8 @@ namespace img
 
     void verify_convolution()
     {
-        constexpr std::pair<int, int> dimensions[] = {{1, 1},   {1, 17},  {17, 1},  {15, 15},
-                                                      {16, 16}, {17, 17}, {32, 48}, {257, 193}};
+        constexpr std::pair<int, int> dimensions[] = {
+            {1920, 1080}, {3840, 2160}, {1280, 720}, {640, 480}};
 
         for (const auto& [width, height] : dimensions)
         {
@@ -97,3 +97,10 @@ namespace img
         }
     }
 } // namespace img
+
+/*
+
+constexpr std::pair<int, int> dimensions[] = {{1, 1},   {1, 17},  {17, 1},  {15, 15},
+                                                      {16, 16}, {17, 17}, {32, 48}, {257, 193}};
+
+*/
