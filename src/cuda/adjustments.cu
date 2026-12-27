@@ -89,21 +89,22 @@ namespace img::cuda
     }
 
     template <typename Operation> Image apply_transform(const Image& input, Operation operation)
-    {   
-        Image output = input;
-        int width = output.getWidth();
-        int height = output.getHeight();
-        int colour_channels = input.getChannels() <= 2 ? 1 : 3;
-        std::size_t count = width * height * colour_channels;
-        DeviceBuffer<uint8_t> d_input(count);
-        DeviceBuffer<uint8_t> d_output(count);
-        d_input().copy_from_host(input.data(), count);
+    {
+
+        int width = input.getWidth();
+        int height = input.getHeight();
+        int channels = input.getChannels();
+        Image output(width, height, channels);
+        std::size_t count = static_cast<std::size_t>(width) * height * channels;
+        DeviceBuffer<std::uint8_t> d_input(count);
+        DeviceBuffer<std::uint8_t> d_output(count);
+        d_input.copy_from_host(input.data(), count);
         dim3 threadsPerBlock(16, 16);
         const unsigned int numBlocksX = (width + threadsPerBlock.x - 1) / threadsPerBlock.x;
         const unsigned int numBlocksY = (height + threadsPerBlock.y - 1) / threadsPerBlock.y;
         dim3 gridSize(numBlocksX, numBlocksY, 1); // numBlocksX * numBlocksY
         transform_kernel<<<gridSize, threadsPerBlock>>>(d_input.data(), d_output.data(), width,
-                                                        height, colour_channels, operation);
+                                                        height, channels, operation);
         img::cuda::check_cuda(cudaGetLastError(), "transform_kernel launch failed");
         img::cuda::check_cuda(cudaDeviceSynchronize(), "transform_kernel execution failed");
         d_output.copy_to_host(output.data(), count);

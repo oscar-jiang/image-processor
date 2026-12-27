@@ -41,28 +41,23 @@ namespace img::cuda
         {
             return input;
         }
-
         int width = input.getWidth();
         int height = input.getHeight();
         int channels = input.getChannels();
         Image output(width, height, 1);
-
         const std::size_t input_pixel_stride = channels * sizeof(std::uint8_t);
         const std::size_t input_row_stride = width * input_pixel_stride;
         const std::size_t input_count = height * input_row_stride;
         const std::size_t output_pixel_stride = output.getChannels() * sizeof(std::uint8_t);
         const std::size_t output_row_stride = width * output_pixel_stride;
         const std::size_t output_count = height * output_row_stride;
-
         DeviceBuffer<uint8_t> d_input(input_count);
         DeviceBuffer<uint8_t> d_output(output_count);
         d_input.copy_from_host(input.data(), input_count);
-
         dim3 threadsPerBlock(16, 16); // 256
         const unsigned int numBlocksX = (width + threadsPerBlock.x - 1) / threadsPerBlock.x;
         const unsigned int numBlocksY = (height + threadsPerBlock.y - 1) / threadsPerBlock.y;
         dim3 gridSize(numBlocksX, numBlocksY, 1); // numBlocksX * numBlocksY
-
         grayscale_kernel<<<gridSize, threadsPerBlock>>>(d_input.data(), d_output.data(), width,
                                                         height, channels);
         img::cuda::check_cuda(cudaGetLastError(), "grayscale_kernel");
