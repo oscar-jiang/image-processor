@@ -7,12 +7,6 @@
 
 namespace img::cuda
 {
-    enum class ConvolutionMethod
-    {
-        naive,
-        tiled
-    };
-
     struct Kernel3x3
     {
         double weights[9];
@@ -179,7 +173,7 @@ namespace img::cuda
     }
 
     Image convolve(const Image& input, const Kernel3x3& kernel,
-                   ConvolutionMethod method = ConvolutionMethod::tiled)
+                   ConvolutionMethod method)
     {
         if (kernel.divisor == 0.0)
         {
@@ -214,23 +208,23 @@ namespace img::cuda
         return output;
     }
 
-    Image box_blur(const Image& input, ConvolutionMethod method = ConvolutionMethod::tiled)
+    Image box_blur(const Image& input, ConvolutionMethod method)
     {
         Kernel3x3 box_kernel = {
             {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0},
             9.0,
         };
 
-        return convolve(input, box_kernel);
+        return convolve(input, box_kernel, method);
     }
 
-    Image gaussian_blur(const Image& input, ConvolutionMethod method = ConvolutionMethod::tiled)
+    Image gaussian_blur(const Image& input, ConvolutionMethod method)
     {
         Kernel3x3 gaussian_kernel = {
             {1.0, 2.0, 1.0, 2.0, 4.0, 2.0, 1.0, 2.0, 1.0},
             16.0,
         };
 
-        return convolve(input, gaussian_kernel);
+        return convolve(input, gaussian_kernel, method);
     }
 } // namespace img::cuda

@@ -23,6 +23,21 @@ namespace img
      */
     ComparisonResult compare_images(const Image& expected, const Image& actual);
 
+    /**
+     * @brief generates a random image with the specified dimensions and number of channels
+     *
+     * motivation: so i don't have to download random images to test different resolutions
+     *
+     * @param width The width of the image
+     * @param height The height of the image
+     * @param channels The number of channels in the image
+     * @param seed The seed for the random number generator (default: 42)
+     * @return Image The generated random image
+     */
+    Image generate_random_image(int width, int height, int channels, unsigned int seed = 42);
 
-    
+    /**
+     * @brief verifies the convolution implementations from GPU and CPU
+     */
+    void verify_convolution();
 } // namespace img

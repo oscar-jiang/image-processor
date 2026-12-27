@@ -1,8 +1,13 @@
 #include "benchmark.hpp"
+#include "cuda/filters.hpp"
+#include "filters.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <iostream>
+#include <random>
 #include <stdexcept>
+#include <utility>
 
 namespace img
 {
@@ -42,5 +47,53 @@ namespace img
 
         return ComparisonResult{total_num_elements, mismatched_elements, max_difference,
                                 mean_absolute_error};
+    }
+
+    Image generate_random_image(int width, int height, int channels, unsigned int seed)
+    {
+        std::mt19937 gen(seed);
+        std::uniform_int_distribution<> dis(0, 255);
+
+        Image image(width, height, channels);
+        for (int i = 0; i < width * height * channels; i++)
+        {
+            image.data()[i] = dis(gen);
+        }
+
+        return image;
+    }
+
+    void verify_convolution()
+    {
+        constexpr std::pair<int, int> dimensions[] = {{1, 1},   {1, 17},  {17, 1},  {15, 15},
+                                                      {16, 16}, {17, 17}, {32, 48}, {257, 193}};
+
+        for (const auto& [width, height] : dimensions)
+        {
+            for (int channels = 1; channels <= 4; channels++)
+            {
+                const Image input = generate_random_image(width, height, channels);
+                const auto verify = [&](const char* name, auto cpu_blur, auto gpu_blur)
+                {
+                    const Image expected = cpu_blur(input);
+                    for (auto method :
+                         {cuda::ConvolutionMethod::naive, cuda::ConvolutionMethod::tiled})
+                    {
+                        const auto result = compare_images(expected, gpu_blur(input, method));
+                        const char* variant =
+                            method == cuda::ConvolutionMethod::naive ? "naive" : "tiled";
+                        std::cout << width << 'x' << height << " channels=" << channels << ' '
+                                  << name << " CPU vs " << variant
+                                  << " GPU: mismatches=" << result.mismatched_elements << '/'
+                                  << result.total_elements
+                                  << " max_difference=" << result.max_difference
+                                  << " mean_absolute_error=" << result.mean_absolute_error << '\n';
+                    }
+                };
+
+                verify("Gaussian", gaussian_blur, cuda::gaussian_blur);
+                verify("Box", box_blur, cuda::box_blur);
+            }
+        }
     }
 } // namespace img
