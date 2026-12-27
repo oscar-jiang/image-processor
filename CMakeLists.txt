@@ -19,6 +19,7 @@ set(IMAGE_PROCESSOR_SOURCES
     src/adjustments.cpp
     src/filters.cpp
     src/edge_detection.cpp
+    src/benchmark.cpp
 )
 
 set(IMAGE_PROCESSOR_CUDA_SOURCES
