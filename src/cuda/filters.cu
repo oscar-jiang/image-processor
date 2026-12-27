@@ -71,42 +71,6 @@ namespace img::cuda
         }
     }
 
-    Image convolve(const Image& input, const Kernel3x3& kernel,
-                   ConvolutionMethod method = ConvolutionMethod::tiled)
-    {
-        if (kernel.divisor == 0.0)
-        {
-            throw std::invalid_argument("Divisor cannot be zero.");
-        }
-        int width = input.getWidth();
-        int height = input.getHeight();
-        int channels = input.getChannels();
-        Image output(width, height, channels);
-
-        std::size_t count = static_cast<std::size_t>(width) * height * channels;
-        DeviceBuffer<std::uint8_t> d_input(count);
-        DeviceBuffer<std::uint8_t> d_output(count);
-        d_input.copy_from_host(input.data(), count);
-        dim3 threadsPerBlock(BLOCK_SIZE, BLOCK_SIZE);
-        const unsigned int numBlocksX = (width + threadsPerBlock.x - 1) / threadsPerBlock.x;
-        const unsigned int numBlocksY = (height + threadsPerBlock.y - 1) / threadsPerBlock.y;
-        dim3 blocksPerGrid(numBlocksX, numBlocksY, 1); // numBlocksX * numBlocksY
-        if (method == ConvolutionMethod::tiled)
-        {
-            convolve_tiled_kernel<<<blocksPerGrid, threadsPerBlock>>>(
-                d_input.data(), d_output.data(), width, height, channels, kernel);
-        }
-        else
-        {
-            convolve_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_input.data(), d_output.data(),
-                                                                width, height, channels, kernel);
-        }
-        img::cuda::check_cuda(cudaGetLastError(), "convolve_kernel launch failed");
-        img::cuda::check_cuda(cudaDeviceSynchronize(), "convolve_kernel execution failed");
-        d_output.copy_to_host(output.data(), count);
-        return output;
-    }
-
     __global__ void convolve_tiled_kernel(const std::uint8_t* input, std::uint8_t* output,
                                           int width, int height, int channels, Kernel3x3 kernel)
     {
@@ -212,6 +176,42 @@ namespace img::cuda
             output[(global_thread_output_y * width + global_thread_output_x) * channels +
                    (channels - 1)] = tile[thread_centre_y][thread_centre_x][channels - 1];
         }
+    }
+
+    Image convolve(const Image& input, const Kernel3x3& kernel,
+                   ConvolutionMethod method = ConvolutionMethod::tiled)
+    {
+        if (kernel.divisor == 0.0)
+        {
+            throw std::invalid_argument("Divisor cannot be zero.");
+        }
+        int width = input.getWidth();
+        int height = input.getHeight();
+        int channels = input.getChannels();
+        Image output(width, height, channels);
+
+        std::size_t count = static_cast<std::size_t>(width) * height * channels;
+        DeviceBuffer<std::uint8_t> d_input(count);
+        DeviceBuffer<std::uint8_t> d_output(count);
+        d_input.copy_from_host(input.data(), count);
+        dim3 threadsPerBlock(BLOCK_SIZE, BLOCK_SIZE);
+        const unsigned int numBlocksX = (width + threadsPerBlock.x - 1) / threadsPerBlock.x;
+        const unsigned int numBlocksY = (height + threadsPerBlock.y - 1) / threadsPerBlock.y;
+        dim3 blocksPerGrid(numBlocksX, numBlocksY, 1); // numBlocksX * numBlocksY
+        if (method == ConvolutionMethod::tiled)
+        {
+            convolve_tiled_kernel<<<blocksPerGrid, threadsPerBlock>>>(
+                d_input.data(), d_output.data(), width, height, channels, kernel);
+        }
+        else
+        {
+            convolve_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_input.data(), d_output.data(),
+                                                                width, height, channels, kernel);
+        }
+        img::cuda::check_cuda(cudaGetLastError(), "convolve_kernel launch failed");
+        img::cuda::check_cuda(cudaDeviceSynchronize(), "convolve_kernel execution failed");
+        d_output.copy_to_host(output.data(), count);
+        return output;
     }
 
     Image box_blur(const Image& input, ConvolutionMethod method = ConvolutionMethod::tiled)
