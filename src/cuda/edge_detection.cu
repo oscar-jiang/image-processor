@@ -275,11 +275,57 @@ namespace img::cuda
                                   "hysteresis_propagation_kernel launch failed");
             changed.copy_to_host(&h_changed, 1);
             std::swap(current, next);
-        } while (h_changed != 0);
+        } while (h_changed != 0); // when no more changes can be made then stop
         hysteresis_cleanup_kernel<<<blocksPerGrid, threadsPerBlock>>>(current.data(), width,
                                                                       height);
         img::cuda::check_cuda(cudaGetLastError(), "hysteresis_cleanup_kernel launch failed");
         img::cuda::check_cuda(cudaDeviceSynchronize(),
                               "hysteresis_cleanup_kernel execution failed");
+    }
+
+    Image canny(const Image& input, double low_threshold, double high_threshold)
+    {
+        if (!(0 < low_threshold && low_threshold < high_threshold))
+        {
+            throw std::invalid_argument(
+                "thresholds must satisfy 0 < low_threshold < high_threshold.");
+        }
+        Image gray = input.getChannels() == 1 ? input : img::cuda::grayscale(input);
+        Image blurred = img::cuda::gaussian_blur(gray);
+        const int width = blurred.getWidth();
+        const int height = blurred.getHeight();
+        const std::size_t pixel_count =
+            static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
+
+        Image output(width, height, 1);
+
+        /* CREATE ALL DEVICE BUFFERS */
+        DeviceBuffer<std::uint8_t> d_input(pixel_count);
+        DeviceBuffer<double> d_magnitudes(pixel_count);
+        DeviceBuffer<double> d_directions(pixel_count);
+        DeviceBuffer<double> d_suppressed(pixel_count);
+        DeviceBuffer<std::uint8_t> d_thresholded(pixel_count);
+        d_input.copy_from_host(blurred.data(), pixel_count);
+        dim3 threadsPerBlock(16, 16);
+        const unsigned int numBlocksX = (width + threadsPerBlock.x - 1) / threadsPerBlock.x;
+        const unsigned int numBlocksY = (height + threadsPerBlock.y - 1) / threadsPerBlock.y;
+        dim3 blocksPerGrid(numBlocksX, numBlocksY, 1); // numBlocksX * numBlocksY
+
+        /* LAUNCH ALL THE KERNALS */
+        compute_gradients_kernel<<<blocksPerGrid, threadsPerBlock>>>(
+            d_input.data(), d_magnitudes.data(), d_directions.data(), width, height);
+        img::cuda::check_cuda(cudaGetLastError(), "compute_gradients_kernel launch failed");
+        non_maximum_suppression_kernel<<<blocksPerGrid, threadsPerBlock>>>(
+            d_magnitudes.data(), d_directions.data(), d_suppressed.data(), width, height);
+        img::cuda::check_cuda(cudaGetLastError(), "non_maximum_suppression_kernel launch failed");
+        double_threshold_kernel<<<blocksPerGrid, threadsPerBlock>>>(
+            d_suppressed.data(), d_thresholded.data(), width, height, low_threshold,
+            high_threshold);
+        img::cuda::check_cuda(cudaGetLastError(), "double_threshold_kernel launch failed");
+
+        hysteresis(d_thresholded, width, height);
+        d_thresholded.copy_to_host(output.data(), pixel_count);
+
+        return output;
     }
 } // namespace img::cuda

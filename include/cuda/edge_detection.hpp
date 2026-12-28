@@ -1,4 +1,6 @@
 #include "Image.hpp"
+#include "DeviceBuffer.cuh"
+#include <cstdint>
 
 namespace img::cuda
 {
@@ -16,4 +18,6 @@ namespace img::cuda
      *
      */
     void hysteresis(DeviceBuffer<std::uint8_t>& current, int width, int height);
+
+    Image canny(const Image& input, double low_threshold, double high_threshold);
 } // namespace img::cuda

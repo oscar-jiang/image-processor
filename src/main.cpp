@@ -2,6 +2,7 @@
 #include "ImageIO.hpp"
 #include "adjustments.hpp"
 #include "benchmark.hpp"
+#include "cuda/edge_detection.hpp"
 #include "cuda/grayscale.hpp"
 #include "edge_detection.hpp"
 #include "filters.hpp"
@@ -25,10 +26,31 @@ int main()
 
     img::Image yellow = img::io::load("images/input/solidYellowCurve.jpg");
     img::Image white = img::io::load("images/input/solidWhiteRight.jpg");
-    img::Image white_canny = img::canny(white, 75.0, 150.0);
-    img::Image yellow_canny = img::canny(yellow, 75.0, 150.0);
-    img::io::save(yellow_canny, "images/output/solidYellowCurve_canny.png");
-    img::io::save(white_canny, "images/output/solidWhiteRight_canny.png");
+
+    img::Image white_canny_cpu = img::canny(white, 75.0, 150.0);
+    img::Image yellow_canny_cpu = img::canny(yellow, 75.0, 150.0);
+
+    img::Image white_canny_gpu = img::cuda::canny(white, 75.0, 150.0);
+    img::Image yellow_canny_gpu = img::cuda::canny(yellow, 75.0, 150.0);
+
+    img::io::save(yellow_canny_gpu, "images/output/solidYellowCurve_canny_gpu.png");
+    img::io::save(white_canny_gpu, "images/output/solidWhiteRight_canny_gpu.png");
+
+    const auto yellow_result = img::compare_images(yellow_canny_cpu, yellow_canny_gpu);
+    const auto white_result = img::compare_images(white_canny_cpu, white_canny_gpu);
+
+    std::cout << "Yellow CPU vs GPU\n"
+              << "Mismatches: " << yellow_result.mismatched_elements << '/'
+              << yellow_result.total_elements << '\n'
+              << "Max difference: " << yellow_result.max_difference << '\n'
+              << "Mean absolute error: " << yellow_result.mean_absolute_error << '\n';
+
+    std::cout << "White CPU vs GPU\n"
+              << "Mismatches: " << white_result.mismatched_elements << '/'
+              << white_result.total_elements << '\n'
+              << "Max difference: " << white_result.max_difference << '\n'
+              << "Mean absolute error: " << white_result.mean_absolute_error << '\n';
+
     return 0;
 }
 
