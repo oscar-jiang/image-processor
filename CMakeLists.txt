@@ -26,6 +26,7 @@ set(IMAGE_PROCESSOR_CUDA_SOURCES
     src/cuda/grayscale.cu
     src/cuda/filters.cu
     src/cuda/adjustments.cu
+    src/cuda/edge_detection.cu
 )
 
 add_executable(image_processor

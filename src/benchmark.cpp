@@ -98,7 +98,7 @@ namespace img
     }
 
     template <typename Function>
-    BenchmarkResult benchmark(Function operation, int warmup_iterations = 5, int iterations = 30)
+    BenchmarkResult benchmark(Function operation, int warmup_iterations, int iterations)
     {
         if (warmup_iterations < 0 || iterations <= 0)
         {
