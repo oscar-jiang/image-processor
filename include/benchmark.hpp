@@ -72,5 +72,45 @@ namespace img
      * execution times in milliseconds
      */
     template <typename Function>
-    BenchmarkResult benchmark(Function operation, int warmup_iterations = 5, int iterations = 30);
+    BenchmarkResult benchmark(Function operation, int warmup_iterations, int iterations)
+    {
+        if (warmup_iterations < 0 || iterations <= 0)
+        {
+            throw std::invalid_argument(
+                "Warm-up count must be nonnegative and iteration count positive.");
+        }
+
+        for (int i = 0; i < warmup_iterations; ++i)
+        {
+            operation();
+        }
+
+        using Clock = std::chrono::steady_clock;
+        using Milliseconds = std::chrono::duration<double, std::milli>;
+        std::vector<double> times;
+        times.reserve(iterations);
+        for (int i = 0; i < iterations; ++i)
+        {
+            const auto start = Clock::now();
+            operation();
+            const auto end = Clock::now();
+            times.push_back(Milliseconds(end - start).count());
+        }
+
+        const double mean = std::accumulate(times.begin(), times.end(), 0.0) / iterations;
+        std::sort(times.begin(), times.end());
+        const auto middle = times.size() / 2;
+        const double median =
+            iterations % 2 == 0 ? std::midpoint(times[middle - 1], times[middle]) : times[middle];
+
+        double squared_deviations = 0.0;
+        for (double time : times)
+        {
+            const double deviation = time - mean;
+            squared_deviations += deviation * deviation;
+        }
+
+        return BenchmarkResult{mean, median, times.front(), times.back(),
+                               std::sqrt(squared_deviations / iterations)};
+    }
 } // namespace img
