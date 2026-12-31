@@ -20,6 +20,10 @@ set(IMAGE_PROCESSOR_SOURCES
     src/filters.cpp
     src/edge_detection.cpp
     src/benchmark.cpp
+    src/hough.cpp
+    src/roi.cpp
+    src/lane_detection.cpp
+    src/drawing.cpp
 )
 
 set(IMAGE_PROCESSOR_CUDA_SOURCES

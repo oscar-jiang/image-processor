@@ -4,14 +4,44 @@
 #include "benchmark.hpp"
 #include "cuda/edge_detection.hpp"
 #include "cuda/grayscale.hpp"
+#include "drawing.hpp"
 #include "edge_detection.hpp"
 #include "filters.hpp"
 #include "grayscale.hpp"
+#include "lane_detection.hpp"
 #include <exception>
 #include <iostream>
 
 int main()
 {
+    try
+    {
+        img::Image input = img::io::load("images/input/solidWhiteRight.jpg");
+        img::LaneDetectionConfig config;
+        img::LaneBoundaries lanes = img::detect_lanes(input, config);
+        if (lanes.left.has_value())
+        {
+            std::cout << "Left lane: (" << lanes.left->start.x << ", " << lanes.left->start.y
+                      << ") to (" << lanes.left->end.x << ", " << lanes.left->end.y << ")\n";
+        }
+        if (lanes.right.has_value())
+        {
+            std::cout << "Right lane: (" << lanes.right->start.x << ", " << lanes.right->start.y
+                      << ") to (" << lanes.right->end.x << ", " << lanes.right->end.y << ")\n";
+        }
+        img::Image overlay = img::draw_lane_overlay(input, lanes);
+        img::io::save(overlay, "images/output/solidWhiteRight_overlay.jpg");
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+
+    return 0;
+}
+
+/*
     // try
     // {
     //     img::verify_convolution();
@@ -52,9 +82,13 @@ int main()
               << "Mean absolute error: " << white_result.mean_absolute_error << '\n';
 
     return 0;
-}
 
-/*
+
+
+
+
+
+
     img::Image input = img::io::load("images/input/solidYellowCurve.jpg");
     img::Image cpu = img::grayscale(input);
     img::Image gpu = img::cuda::grayscale(input);
