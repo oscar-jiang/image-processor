@@ -28,21 +28,19 @@ namespace img
 
         for (std::size_t y = 0; y < height; y++)
         {
-            for (std::size_t x = 0; x < width; x++)
+
+            const float interpolation_factor =
+                (static_cast<float>(y) - static_cast<float>(roi.top_left.y)) /
+                (static_cast<float>(roi.bottom_left.y) - static_cast<float>(roi.top_left.y));
+
+            const double x_left =
+                std::lerp(roi.top_left.x, roi.bottom_left.x, interpolation_factor);
+            const double x_right =
+                std::lerp(roi.top_right.x, roi.bottom_right.x, interpolation_factor);
+
+            for (std::size_t x_index = x_left; x_index <= x_right; x_index++)
             {
-                const float interpolation_factor =
-                    (static_cast<float>(y) - static_cast<float>(roi.top_left.y)) /
-                    (static_cast<float>(roi.bottom_left.y) - static_cast<float>(roi.top_left.y));
-
-                const double x_left =
-                    std::lerp(roi.top_left.x, roi.bottom_left.x, interpolation_factor);
-                const double x_right =
-                    std::lerp(roi.top_right.x, roi.bottom_right.x, interpolation_factor);
-
-                for (std::size_t x_index = x_left; x_index <= x_right; x_index++)
-                {
-                    output.at(x_index, y, 0) = input.at(x_index, y, 0);
-                }
+                output.at(x_index, y, 0) = input.at(x_index, y, 0);
             }
         }
 
