@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.28)
 
 project(ImageProcessor LANGUAGES CXX CUDA)
 
+find_package(OpenCV REQUIRED COMPONENTS core videoio imgproc)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -24,6 +26,7 @@ set(IMAGE_PROCESSOR_SOURCES
     src/roi.cpp
     src/lane_detection.cpp
     src/drawing.cpp
+    src/video_io.cpp
 )
 
 set(IMAGE_PROCESSOR_CUDA_SOURCES
@@ -38,9 +41,12 @@ add_executable(image_processor
     ${IMAGE_PROCESSOR_CUDA_SOURCES}
 )
 
+target_link_libraries(image_processor PRIVATE ${OpenCV_LIBS})
+
 target_include_directories(image_processor PRIVATE
     include
     third_party
+    ${OpenCV_INCLUDE_DIRS}
 )
 
 file(GLOB_RECURSE FORMAT_FILES CONFIGURE_DEPENDS

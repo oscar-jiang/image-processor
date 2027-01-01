@@ -9,6 +9,7 @@
 #include "filters.hpp"
 #include "grayscale.hpp"
 #include "lane_detection.hpp"
+#include "video_io.hpp"
 #include <exception>
 #include <iostream>
 
@@ -16,16 +17,24 @@ int main()
 {
     try
     {
-        img::benchmark_image_processing();
+        // img::benchmark_image_processing();
+
+        img::LaneDetectionConfig config{};
+
+        img::VideoProcessingStats stats =
+            img::process_video("videos/input/solidYellowLeft.mp4",
+                               "videos/output/solidYellowLeft_overlay.mp4", config);
+
+        std::cout << "Video processing completed successfully.\n";
     }
     catch (const std::exception& e)
     {
-        std::cerr << "Benchmarking failed: " << e.what() << '\n';
+        std::cerr << "Video processing failed: " << e.what() << '\n';
         return 1;
     }
+
     return 0;
 }
-
 /*
 
     try
