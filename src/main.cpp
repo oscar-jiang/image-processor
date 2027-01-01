@@ -16,6 +16,20 @@ int main()
 {
     try
     {
+        img::benchmark_image_processing();
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Benchmarking failed: " << e.what() << '\n';
+        return 1;
+    }
+    return 0;
+}
+
+/*
+
+    try
+    {
         img::Image input = img::io::load("images/input/solidWhiteRight.jpg");
         img::LaneDetectionConfig config;
         img::LaneBoundaries lanes = img::detect_lanes(input, config);
@@ -39,9 +53,8 @@ int main()
     }
 
     return 0;
-}
 
-/*
+
     // try
     // {
     //     img::verify_convolution();

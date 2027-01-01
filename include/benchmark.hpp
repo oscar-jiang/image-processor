@@ -27,6 +27,13 @@ namespace img
         double standard_deviation_ms;
     };
 
+    const std::vector<std::pair<int, int>> resolutions = {
+        {1280, 720},
+        {1920, 1080},
+        {2560, 1440},
+        {3840, 2160},
+    };
+
     /**
      * @brief compares two images and returns the Mean Absolute Error between the two images
      *
@@ -113,4 +120,26 @@ namespace img
         return BenchmarkResult{mean, median, times.front(), times.back(),
                                std::sqrt(squared_deviations / iterations)};
     }
+
+    /**
+     *
+     * @brief benchmarks gaussian blurs, sobel, and canny comparing the cpu vs gpu implementations
+     * of each algorithm
+     *
+     * motivation: to measure the performance.
+     *
+     * SPEEDUP = T_CPU / T_GPU
+     *  - measures the performance improvement. the sequential CPU implementation would be the
+     * baseline while the GPU would be the improved version.
+     *  - higher means better performance
+     *
+     * LATENCY REDUCTION = (1 - T_GPU / T_CPU) * 100%
+     *  - how long it takes to process an image compared via the CPU vs GPU implementations
+     *
+     * THROUGHPUT = (number of pixel) / (time taken to proecss the image) = (width * height) / (1000
+     * * median_ms)
+     *  - how many pixels can be processed per second
+     *
+     */
+    void benchmark_image_processing();
 } // namespace img

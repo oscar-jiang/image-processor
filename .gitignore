@@ -2,6 +2,7 @@
 /build/
 *.o
 *.out
+/build-release/
 
 # Generated images
 /output/

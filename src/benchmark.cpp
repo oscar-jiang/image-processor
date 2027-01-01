@@ -1,12 +1,17 @@
 #include "benchmark.hpp"
+#include "cuda/edge_detection.hpp"
 #include "cuda/filters.hpp"
+#include "edge_detection.hpp"
 #include "filters.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <iomanip>
 #include <iostream>
 #include <random>
+#include <sstream>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace img
@@ -94,6 +99,81 @@ namespace img
                 verify("Gaussian", gaussian_blur, cuda::gaussian_blur);
                 verify("Box", box_blur, cuda::box_blur);
             }
+        }
+    }
+
+    void benchmark_image_processing()
+    {
+        std::cout << "Resolution   Operation          CPU median (ms)  GPU median (ms)"
+                     "   Speedup  Latency reduction  CPU (MPix/s)  GPU (MPix/s)\n";
+        for (const auto& [width, height] : resolutions)
+        {
+            Image test_image = generate_random_image(width, height, 3);
+
+            /* GAUSSIAN BLUR */
+            BenchmarkResult cpu_g_blur =
+                benchmark([&test_image] { img::gaussian_blur(test_image); }, 5, 30);
+            BenchmarkResult naive_gpu_g_blur = benchmark(
+                [&test_image]
+                { img::cuda::gaussian_blur(test_image, img::cuda::ConvolutionMethod::naive); }, 5,
+                30);
+            BenchmarkResult tiled_gpu_g_blur = benchmark(
+                [&test_image]
+                { img::cuda::gaussian_blur(test_image, img::cuda::ConvolutionMethod::tiled); }, 5,
+                30);
+
+            /* SOBEL */
+            BenchmarkResult cpu_sobel = benchmark([&test_image] { img::sobel(test_image); }, 5, 30);
+            BenchmarkResult gpu_sobel =
+                benchmark([&test_image] { img::cuda::sobel(test_image); }, 5, 30);
+
+            /* CANNY */
+            BenchmarkResult cpu_canny =
+                benchmark([&test_image] { img::canny(test_image, 75.0, 150.0); }, 5, 30);
+            BenchmarkResult gpu_canny =
+                benchmark([&test_image] { img::cuda::canny(test_image, 75.0, 150.0); }, 5, 30);
+
+            const auto resolution = std::to_string(width) + "x" + std::to_string(height);
+            std::ostringstream rows;
+            rows << std::fixed;
+            const double pixels = static_cast<double>(width) * height;
+            const auto print_throughput = [&](double median_ms)
+            {
+                rows << std::setw(14);
+                if (median_ms > 0.0)
+                    rows << pixels / (1000.0 * median_ms);
+                else
+                    rows << "N/A";
+            };
+            const auto print_row =
+                [&](const char* operation, const BenchmarkResult& cpu, const BenchmarkResult& gpu)
+            {
+                const double cpu_ms = cpu.median_ms;
+                const double gpu_ms = gpu.median_ms;
+                rows << std::left << std::setw(13) << resolution << std::setw(18) << operation
+                     << std::right << std::setprecision(3) << std::setw(16) << cpu_ms
+                     << std::setw(17) << gpu_ms << std::setprecision(2);
+
+                if (gpu_ms > 0.0)
+                    rows << std::setw(9) << cpu_ms / gpu_ms << 'x';
+                else
+                    rows << std::setw(10) << "N/A";
+
+                if (cpu_ms > 0.0)
+                    rows << std::setw(18) << (1.0 - gpu_ms / cpu_ms) * 100.0 << '%';
+                else
+                    rows << std::setw(19) << "N/A";
+
+                print_throughput(cpu_ms);
+                print_throughput(gpu_ms);
+                rows << '\n';
+            };
+
+            print_row("Gaussian (naive)", cpu_g_blur, naive_gpu_g_blur);
+            print_row("Gaussian (tiled)", cpu_g_blur, tiled_gpu_g_blur);
+            print_row("Sobel", cpu_sobel, gpu_sobel);
+            print_row("Canny", cpu_canny, gpu_canny);
+            std::cout << rows.str();
         }
     }
 } // namespace img
