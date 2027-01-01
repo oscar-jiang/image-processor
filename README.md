@@ -6,4 +6,3 @@ On my graphics card, the pipeline processed 681 frames of the 960x540 video in 2
 
 Here is dashcam footage of the lane detection in action:
 ![Lane Detection GIF](videos/output/demo.gif)
-[watch the full video lane detection video](videos/output/solidYellowLeft_overlay.mp4)
